@@ -15,7 +15,7 @@ set -uo pipefail
 
 # Links are checked against the live checkout, so this script can run from another one.
 LINKED_DOTFILES="$DOTFILES_DIR"
-[ -d "$HOME/setup-machine/dotfiles" ] && LINKED_DOTFILES="$(cd "$HOME/setup-machine/dotfiles" && pwd -P)"
+[ -d "$HOME/dotfiles/setup-machine/dotfiles" ] && LINKED_DOTFILES="$(cd "$HOME/dotfiles/setup-machine/dotfiles" && pwd -P)"
 CHECK_BREW=1 FULL_SHELL=0
 for arg in "$@"; do
   case "$arg" in
@@ -50,6 +50,10 @@ case "$branch" in
   personal-machine|coveo-machine) warn "repo is on per-machine branch '$branch'"; fix "merge it into the shared branch; machine differences now go through MACHINE" ;;
   *) ok "repo branch $branch ($dirty uncommitted file(s))" ;;
 esac
+if [ -d "$HOME/.git" ]; then
+  fail "~ is a git repo, so every folder under it counts as inside it"
+  fix "move it out: see 'Moving an old checkout out of ~' in the README"
+fi
 
 section "Keyboard and macOS defaults"
 while IFS='|' read -r domain key type value label; do
@@ -104,7 +108,7 @@ for pkg in $STOW_PACKAGES; do
     t="$HOME/$(basename "$top")"
     if [ -L "$t" ] && case "$(cd "$t" 2>/dev/null && pwd -P)" in "$LINKED_DOTFILES"/*) true ;; *) false ;; esac; then
       fail "~/$(basename "$top") is a link into the repo (stow folded it), so runtime files land in the repo"
-      fix "run ~/setup-machine/unfold.sh from a plain terminal (not inside Claude Code)"
+      fix "run $SM_DIR/unfold.sh from a plain terminal (not inside Claude Code)"
     fi
   done
   while IFS= read -r rel; do

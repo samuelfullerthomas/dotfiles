@@ -52,5 +52,5 @@ fi
 echo ""
 echo "Done. Commits in ${WORK_DIR} will now use ${GIT_EMAIL}."
 echo "To also track this profile in your dotfiles, run:"
-echo "  cp $PROFILE_FILE ~/setup-machine/dotfiles/git/.gitconfig.${PROFILE_NAME}"
-echo "  cd ~/setup-machine && make dotfiles"
+echo "  cp $PROFILE_FILE ~/dotfiles/setup-machine/dotfiles/git/.gitconfig.${PROFILE_NAME}"
+echo "  cd ~/dotfiles/setup-machine && make link"

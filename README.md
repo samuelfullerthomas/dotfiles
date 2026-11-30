@@ -10,13 +10,14 @@ curl -fsSL https://raw.githubusercontent.com/samuelfullerthomas/dotfiles/main/se
 ```
 
 It installs Xcode tools and Homebrew, makes an SSH key and waits for you to add it
-to GitHub, checks the repo out into `~`, then runs `make apply` and `make doctor`.
+to GitHub, clones the repo to `~/dotfiles`, then runs `make apply` and `make doctor`.
 Every step checks first, so it's safe to rerun. By default it clones the private
 repo (see below); `DOTFILES_REPO=<url>` clones another.
 
 ## Day to day
 
-Edit files in `setup-machine/`, then:
+The repo lives in `~/dotfiles`, never in `~` itself; stow links its files into `~`.
+Edit files in `~/dotfiles/setup-machine/`, then:
 
 | Command | What it does |
 |---|---|
@@ -52,6 +53,25 @@ mv ~/.config/foo/bar.toml setup-machine/dotfiles/foo/.config/foo/
 ```
 
 New packages also go in `STOW_PACKAGES` in `lib/common.sh`.
+
+## Moving an old checkout out of ~
+
+Older setups checked the repo out into `~`, which makes every folder under `~`
+part of it (tools and agents find it as "the repo"). To move one:
+
+```bash
+git -C ~ status && git -C ~ log @{u}..   # commit or push anything you want to keep
+git clone git@github.com:samuelfullerthomas/dotfiles-private.git ~/dotfiles
+cd ~/dotfiles/setup-machine && make machine MACHINE=personal   # or work
+make link        # relinks into ~/dotfiles; the old links go to ~/.dotfiles-backup
+B=~/.dotfiles-backup/home-repo-$(date +%F) && mkdir -p "$B"
+mv ~/.git ~/.gitignore ~/README.md ~/setup-machine "$B"/
+make doctor
+```
+
+Run `make link` before moving `~/setup-machine`, so `~/.zshrc` never points at a
+missing file. Afterwards, look for leftover links into the old tree with
+`find ~ -maxdepth 2 -type l -lname '*setup-machine*' ! -lname '*dotfiles/setup-machine*'`.
 
 ## Private repo
 

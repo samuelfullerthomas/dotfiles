@@ -28,7 +28,7 @@ export GPG_TTY=$(tty)
 if [[ -f $ZSH/oh-my-zsh.sh ]]; then
   source $ZSH/oh-my-zsh.sh
 else
-  print -u2 "oh-my-zsh is missing: run ~/setup-machine/doctor.sh"
+  print -u2 "oh-my-zsh is missing: run ~/dotfiles/setup-machine/doctor.sh"
 fi
 
 # coveo-specific config (only on the coveo machine)
