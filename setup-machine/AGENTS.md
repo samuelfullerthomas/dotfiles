@@ -8,6 +8,9 @@ Configures both of Sam's Macs from one branch. `make help` lists the entry point
   `prefs.list`, and `link.sh` linking `*.coveo` files only on work and `*.personal` only on
   personal (`iterm/com.googlecode.iterm2.<machine>.plist` likewise). Don't create
   per-machine branches; `personal-machine` was one and has been merged back.
+- **The repo lives in `~/dotfiles`, never in `~`.** A repo rooted at the home
+  folder contains every folder under it, so tools and agents mistake it for the
+  project they're in. Stow links from `~/dotfiles/setup-machine/dotfiles` into `~`.
 - **No `stow --adopt`.** It replaces the repo's file with whatever is on the
   machine. `link.sh` moves conflicting files to `~/.dotfiles-backup/` instead.
 - **Always `stow --no-folding`.** Folding made `~/.local` a link into the repo, so

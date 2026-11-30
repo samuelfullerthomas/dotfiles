@@ -6,12 +6,15 @@
 # On a fresh Mac, curl this from the public repo:
 #   curl -fsSL https://raw.githubusercontent.com/samuelfullerthomas/dotfiles/main/setup-machine/bootstrap.sh | bash -s personal
 # It clones the private repo (public main plus private files) once step 3 has set
-# up a GitHub key; DOTFILES_REPO=<url> clones another, e.g. the public one.
+# up a GitHub key, into ~/dotfiles; DOTFILES_REPO=<url> clones another, e.g. the
+# public one, and DOTFILES_HOME=<dir> another folder.
 # Stock bash 3.2 only: Homebrew doesn't exist yet.
 set -euo pipefail
 
 MACHINE="${1:-${MACHINE:-}}"
 DOTFILES_REPO="${DOTFILES_REPO:-git@github.com:samuelfullerthomas/dotfiles-private.git}"
+# Never ~ itself: a repo rooted at the home folder contains every folder under it.
+DOTFILES_HOME="${DOTFILES_HOME:-$HOME/dotfiles}"
 SSH_KEY_EMAIL="${SSH_KEY_EMAIL:-sft89@pm.me}"
 SSH_KEY="$HOME/.ssh/id_ed25519"
 
@@ -54,23 +57,23 @@ until ssh -T -o StrictHostKeyChecking=accept-new git@github.com 2>&1 | grep -q '
 done
 echo "    GitHub accepts the key"
 
-step "4. Dotfiles repo in ~"
-if git -C "$HOME" rev-parse --git-dir >/dev/null 2>&1; then
-  echo "    ~ is already a git repo ($(git -C "$HOME" rev-parse --abbrev-ref HEAD)), leaving it as is"
-else
-  git -C "$HOME" init -q
-  git -C "$HOME" remote add origin "$DOTFILES_REPO"
-  git -C "$HOME" fetch -q origin
-  branch="$(git -C "$HOME" ls-remote --symref origin HEAD | awk '/^ref:/ {sub("refs/heads/", "", $2); print $2}')"
-  # Fails, without overwriting, if ~ already has an untracked README.md or .gitignore.
-  git -C "$HOME" checkout -b "$branch" --track "origin/$branch"
-fi
-if [ ! -f "$HOME/setup-machine/doctor.sh" ]; then
-  echo "    ~/setup-machine is on a branch without bootstrap/doctor (old per-machine branch?)." >&2
-  echo "    Switch ~ to the shared branch (git -C ~ switch <branch>) and rerun." >&2
+step "4. Dotfiles repo in $DOTFILES_HOME"
+if [ -d "$HOME/.git" ]; then
+  echo "    ~ is itself a git repo (the old layout). Move it to $DOTFILES_HOME first:" >&2
+  echo "    see 'Moving an old checkout out of ~' in the README." >&2
   exit 1
 fi
-cd "$HOME/setup-machine"
+if [ -d "$DOTFILES_HOME/.git" ]; then
+  echo "    already cloned ($(git -C "$DOTFILES_HOME" rev-parse --abbrev-ref HEAD)), leaving it as is"
+else
+  git clone -q "$DOTFILES_REPO" "$DOTFILES_HOME"
+fi
+if [ ! -f "$DOTFILES_HOME/setup-machine/doctor.sh" ]; then
+  echo "    $DOTFILES_HOME is on a branch without bootstrap/doctor (old per-machine branch?)." >&2
+  echo "    Switch it to the shared branch (git -C $DOTFILES_HOME switch main) and rerun." >&2
+  exit 1
+fi
+cd "$DOTFILES_HOME/setup-machine"
 echo "$MACHINE" > .machine
 
 step "5. oh-my-zsh and nvm directory"
