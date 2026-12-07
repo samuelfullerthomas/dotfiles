@@ -70,7 +70,10 @@ make doctor
 ```
 
 Run `make link` before moving `~/setup-machine`, so `~/.zshrc` never points at a
-missing file. Afterwards, look for leftover links into the old tree with
+missing file. Folders that are links into the old tree, such as `~/.vim`, go to
+the backup as links, and if linking fails, `make link` puts everything it backed
+up back. The dry run (`make check`) can still list those folders as stow
+conflicts, because it doesn't move them first. Afterwards, look for leftover links into the old tree with
 `find ~ -maxdepth 2 -type l -lname '*setup-machine*' ! -lname '*dotfiles/setup-machine*'`.
 
 ## Private repo
