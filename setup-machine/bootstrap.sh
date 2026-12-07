@@ -17,6 +17,8 @@ DOTFILES_REPO="${DOTFILES_REPO:-git@github.com:samuelfullerthomas/dotfiles-priva
 DOTFILES_HOME="${DOTFILES_HOME:-$HOME/dotfiles}"
 SSH_KEY_EMAIL="${SSH_KEY_EMAIL:-sft89@pm.me}"
 SSH_KEY="$HOME/.ssh/id_ed25519"
+# Same as GITHUB_SSH_KEX in lib/common.sh: this script runs before the repo is cloned.
+GITHUB_SSH_KEX="mlkem768x25519-sha256,sntrup761x25519-sha512"
 
 ask() { local reply; read -r -p "$1" reply </dev/tty; printf '%s' "$reply"; }
 step() { printf '\n==> %s\n' "$1"; }
@@ -45,7 +47,11 @@ mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
 if [ -f "$SSH_KEY" ]; then echo "    $SSH_KEY exists, keeping it"
 else ssh-keygen -t ed25519 -C "$SSH_KEY_EMAIL" -f "$SSH_KEY"; fi
 if ! grep -q '^Host github.com' "$HOME/.ssh/config" 2>/dev/null; then
-  printf 'Host github.com\n\tAddKeysToAgent yes\n\tUseKeychain yes\n\tIdentityFile %s\n' "$SSH_KEY" >> "$HOME/.ssh/config"
+  # macOS's /etc/ssh/crypto.conf puts ecdh-sha2-nistp256 first; pin GitHub to
+  # post-quantum key exchange when this ssh supports it.
+  kex=""
+  ssh -Q kex | grep -qx mlkem768x25519-sha256 && kex="\tKexAlgorithms $GITHUB_SSH_KEX\n"
+  printf 'Host github.com\n%b\tAddKeysToAgent yes\n\tUseKeychain yes\n\tIdentityFile %s\n' "$kex" "$SSH_KEY" >> "$HOME/.ssh/config"
   echo "    added a github.com entry to ~/.ssh/config"
 fi
 ssh-add --apple-use-keychain "$SSH_KEY" 2>/dev/null || true

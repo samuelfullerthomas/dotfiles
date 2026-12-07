@@ -208,6 +208,14 @@ if [ "$MACHINE" = work ]; then
 fi
 if [ -f "$HOME/.ssh/id_ed25519" ]; then ok "SSH key ~/.ssh/id_ed25519"; else warn "no ~/.ssh/id_ed25519"; fix "$SM_DIR/bootstrap.sh $MACHINE"; fi
 if grep -q "Host github.com" "$HOME/.ssh/config" 2>/dev/null; then ok "~/.ssh/config has a github.com entry"; else warn "~/.ssh/config has no github.com entry"; fi
+github_kex="$(ssh -G github.com 2>/dev/null | awk '$1 == "kexalgorithms" { print $2 }')"
+case "$github_kex" in
+  "$GITHUB_SSH_KEX") ok "SSH to github.com uses post-quantum key exchange only" ;;
+  mlkem768x25519-sha256,*|sntrup761x25519-sha512*) warn "SSH to github.com prefers post-quantum key exchange but can fall back to classical"
+    fix "under Host github.com in ~/.ssh/config: KexAlgorithms $GITHUB_SSH_KEX" ;;
+  *) warn "SSH to github.com negotiates ${github_kex%%,*} first, which isn't post-quantum"
+    fix "under Host github.com in ~/.ssh/config: KexAlgorithms $GITHUB_SSH_KEX" ;;
+esac
 
 printf '\n%s%d failed, %d warnings%s\n' "$B" "$FAILS" "$WARNS" "$N"
 [ "$FAILS" = 0 ]
