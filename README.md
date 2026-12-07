@@ -26,7 +26,7 @@ Edit files in `~/dotfiles/setup-machine/`, then:
 | `make link` | Link `dotfiles/*` into `~` (`link.sh`) |
 | `make prefs` | macOS defaults from `prefs.list` (`change-prefs.sh`) |
 | `make check` | shellcheck, plus what `make apply` would change |
-| `make doctor` | Read-only health check: key repeat, links, zsh startup time, iTerm, git and SSH |
+| `make doctor` | Read-only health check: macOS defaults, Brewfile packages, links, zsh startup, iTerm, git and SSH |
 | `make machine MACHINE=work\|personal` | Remember which Mac this is (`.machine`, not committed) |
 
 ## Work and personal
@@ -73,8 +73,13 @@ Run `make link` before moving `~/setup-machine`, so `~/.zshrc` never points at a
 missing file. Folders that are links into the old tree, such as `~/.vim`, go to
 the backup as links, and if linking fails, `make link` puts everything it backed
 up back. The dry run (`make check`) can still list those folders as stow
-conflicts, because it doesn't move them first. Afterwards, look for leftover links into the old tree with
-`find ~ -maxdepth 2 -type l -lname '*setup-machine*' ! -lname '*dotfiles/setup-machine*'`.
+conflicts, because it doesn't move them first. Afterwards, look for leftover
+links into the old tree (skill folders sit three levels down, in `~/.claude/skills`):
+
+```bash
+find ~ -maxdepth 4 -path ~/.dotfiles-backup -prune -o -type l \
+  -lname '*setup-machine*' ! -lname '*dotfiles/setup-machine*' -print
+```
 
 ## Private repo
 
@@ -94,8 +99,6 @@ Secrets go in neither repo: `~/.local-secrets` (mode 600) is sourced by `.zshrc`
 
 `.gitconfig` uses `includeIf "gitdir:..."` to switch identity per directory.
 `./add-work-profile.sh` creates `~/.gitconfig.<profile>` and adds the include.
-
-
 
 ## GPG Keys
 
@@ -122,6 +125,9 @@ gpgconf --kill gpg-agent
 
 Personal signing key: `4EFD83FB40FABF3D`
 Coveo signing key: `BC0D1F8B5143DF97`
+
+## Manual steps
+
 - iTerm: import profile from `iterm/default-profile-2023.json`
 - Desktop backgrounds: https://github.com/samuelfullerthomas/backgrounds
 
