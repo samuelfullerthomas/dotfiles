@@ -7,6 +7,9 @@ SM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 DOTFILES_DIR="$SM_DIR/dotfiles"
 # shellcheck disable=SC2034
 STOW_PACKAGES="git bin vim shell"
+# Post-quantum hybrid key exchange GitHub offers; bootstrap.sh has its own copy.
+# shellcheck disable=SC2034
+GITHUB_SSH_KEX="mlkem768x25519-sha256,sntrup761x25519-sha512"
 
 # MACHINE, not HOST: zsh already uses $HOST for the hostname.
 resolve_machine() {
